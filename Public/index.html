@@ -9,24 +9,35 @@
     <script src="/socket.io/socket.io.min.js"></script>
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/animation.css">
+    <link rel="stylesheet" href="/redesign.css?v=43">
 </head>
-<body class="bg-[#C7D9DD] w-screen h-screen flex flex-col justify-center gap-2 items-center overflow-hidden">
-    <h1 class="text-center font-IrishGrover text-bold text-2xl xs:text-md">Welcome to Anonymous Chat</h1>
-    <h1 class="text-center font-IrishGrover text-bold text-lg">Type your Nickname to start</h1>
-    
-    <div class="w-fit h-auto flex flex-row items-center gap-2">
-        <input id="nicknameInputID" type="text" maxlength="10" placeholder="Type here..."
-            class="text-center text-sm font-roboto w-[10rem] h-[2rem] border-t-0 border-l-0 border-r-0 border-b-2 bg-transparent outline-none" oninput="textCounter('nicknameInputID', 'nicknameCounterID', 10)">
-        <p id="nicknameCounterID" class="font-roboto text-sm text-black text-center">0/10</p>
-    </div>
-    <button class="bg-[#ADB2D4] w-auto h-auto p-2 rounded-lg font-roboto text-center text-sm text-white cursor-pointer active:bg-[#8f98db]" onclick="submitNickname()">Proceed</button>
+<body class="welcome-page">
+    <button type="button" class="theme-toggle" data-theme-toggle onclick="toggleTheme()" aria-label="Use dark theme">☾</button>
+    <main class="landing-card">
+        <div class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+        </div>
+        <p class="eyebrow">Anonymous Chat</p>
+        <h1>Start a conversation</h1>
+        <p class="landing-copy">Choose a nickname. No account, no profile, just a place to talk.</p>
 
-    <a href="https://github.com/JohnRendell/Anonymous_Chat" target="_blank" class="absolute bottom-2 left-2 font-roboto text-left text-sm underline">Developed by John Rendell Catuiza</a>
+        <div class="nickname-field">
+            <label for="nicknameInputID">Nickname</label>
+            <div class="nickname-input-row">
+                <input id="nicknameInputID" type="text" maxlength="10" placeholder="Enter nickname"
+                    autocomplete="off" oninput="textCounter('nicknameInputID', 'nicknameCounterID', 10)">
+                <p id="nicknameCounterID">0/10</p>
+            </div>
+        </div>
+        <button class="primary-button" onclick="submitNickname()">Continue <span aria-hidden="true">→</span></button>
+    </main>
+
+    <a href="https://github.com/JohnRendell/Anonymous_Chat" target="_blank" class="credit-link">Built by John Rendell Catuiza</a>
 
     <!--Validation loading-->
-    <div class="absolute w-screen h-screen bg-black/25 justify-center items-center hidden" id="loadingValidate">
-        <div class="w-auto h-auto p-4 rounded-sm bg-white flex flex-col items-center gap-4">
-            <p class="font-roboto text-center text-black text-sm">Validating...</p>
+    <div class="loading-overlay hidden" id="loadingValidate">
+        <div class="loading-card">
+            <p>Validating...</p>
             <span class="loader"></span>
         </div>
     </div>

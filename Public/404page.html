@@ -8,15 +8,18 @@
 
     <!--Libraries-->
     <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/redesign.css?v=43">
 </head>
 
-<body class="bg-[#C7D9DD] w-screen h-screen flex flex-col gap-4 justify-center items-center overflow-hidden">
-    <h1 class="text-center font-IrishGrover text-bold text-2xl xs:text-md">404 Page Not Found</h1>
-    <a href="/"
-        class="font-roboto text-center text-sm underline">Go back</a>
-
-    <a href="https://github.com/JohnRendell/Anonymous_Chat" target="_blank"
-        class="absolute bottom-2 left-2 font-roboto text-left text-sm underline">Developed by John Rendell Catuiza</a>
+<body class="welcome-page">
+    <button type="button" class="theme-toggle" data-theme-toggle onclick="toggleTheme()" aria-label="Use dark theme">☾</button>
+    <main class="landing-card not-found-card">
+        <p class="eyebrow">404</p>
+        <h1>Page not found</h1>
+        <p class="landing-copy">This page does not exist or may have moved.</p>
+        <a href="/" class="primary-button">Go home <span aria-hidden="true">→</span></a>
+    </main>
 </body>
 
+<script src="/globalFunction.js"></script>
 </html>

@@ -53,20 +53,20 @@ function sendMessage(){
         container.appendChild(wrapper);
 
         var contentWrapper = document.createElement("div");
-        contentWrapper.setAttribute("class", "flex flex-col");
+        contentWrapper.setAttribute("class", "chat-message chat-message-own");
         wrapper.appendChild(contentWrapper);
 
         var senderP = document.createElement("h1");
-        senderP.setAttribute("class", "font-roboto text-left text-black text-sm");
+        senderP.setAttribute("class", "chat-message-sender");
         senderP.append(document.createTextNode(global_sender + " (You)"));
         contentWrapper.appendChild(senderP);
 
         var messageWrapper = document.createElement("div");
-        messageWrapper.setAttribute("class", "w-[10rem] h-auto bg-[#ffd76b] p-2 rounded-md");
+        messageWrapper.setAttribute("class", "chat-bubble chat-bubble-own");
         contentWrapper.appendChild(messageWrapper);
 
         var messageContent = document.createElement("p");
-        messageContent.setAttribute("class", "font-roboto text-left text-sm text-black text-wrap break-words");
+        messageContent.setAttribute("class", "chat-message-text");
         messageContent.append(document.createTextNode(messageInput.value));
         messageWrapper.appendChild(messageContent);
 
@@ -121,16 +121,55 @@ function generateRoomCode() {
 function pickRoomType(id){
     var roomType = document.getElementById(id);
     var roomCodeDiv = document.getElementById("roomCreationPrivateCode");
+    var privateRoomType = document.getElementById("privateRoom");
+    var publicRoomType = document.getElementById("publicRoom");
 
     if(roomCodeDiv){
-        if(roomType.value == "Private" && roomType.checked){
-            roomCodeDiv.style.display = "flex";
+        if(roomType && roomType.value == "Private"){
+            if(privateRoomType) privateRoomType.checked = true;
+            if(publicRoomType) publicRoomType.checked = false;
+            roomCodeDiv.style.display = "grid";
+            roomCodeDiv.classList.remove("hidden");
+            roomCodeDiv.setAttribute("aria-hidden", "false");
         }
         else{
+            if(privateRoomType) privateRoomType.checked = false;
+            if(publicRoomType) publicRoomType.checked = true;
             roomCodeDiv.style.display = "none";
+            roomCodeDiv.classList.add("hidden");
+            roomCodeDiv.setAttribute("aria-hidden", "true");
         }
     }
 }
+
+function initializeRoomCreationType(){
+    var privateRoomType = document.getElementById("privateRoom");
+    var publicRoomType = document.getElementById("publicRoom");
+    var roomCodeDiv = document.getElementById("roomCreationPrivateCode");
+
+    if(privateRoomType && publicRoomType && roomCodeDiv){
+        privateRoomType.checked = false;
+        publicRoomType.checked = true;
+        roomCodeDiv.style.display = "none";
+        roomCodeDiv.classList.add("hidden");
+        roomCodeDiv.setAttribute("aria-hidden", "true");
+
+        privateRoomType.addEventListener("change", function(){
+            if(privateRoomType.checked){
+                pickRoomType("privateRoom");
+            }
+        });
+
+        publicRoomType.addEventListener("change", function(){
+            if(publicRoomType.checked){
+                pickRoomType("publicRoom");
+            }
+        });
+    }
+}
+
+document.addEventListener("DOMContentLoaded", initializeRoomCreationType);
+initializeRoomCreationType();
 
 function createRoom(){
     var roomName = document.getElementById("roomCreationInput");
@@ -141,27 +180,27 @@ function createRoom(){
 
     if(roomName && maxRoomCount && privateRoomType && publicRoomType && roomCodeID){
         if(!roomName.value){
-            div_popUp("Room name is empty.");
+            div_popUp("Room name is empty.", "Check room name");
             divPopUpCount++;
         }
         else if (!maxRoomCount.value.trim() || isNaN(maxRoomCount.value) || parseInt(maxRoomCount.value) != maxRoomCount.value) {
-            div_popUp("Room count must be a number and it should not be empty.");
+            div_popUp("Room count must be a number and it should not be empty.", "Check room details");
             divPopUpCount++;
         } 
         else if (parseInt(maxRoomCount.value) < 5 || parseInt(maxRoomCount.value) > 20) {
-            div_popUp("Room should be between five and twenty.");
+            div_popUp("Room should be between five and twenty.", "Check room details");
             divPopUpCount++;
         }
         else if(roomName.value.length <= 3){
-            div_popUp("Room name is too short, minimum of four characters.");
+            div_popUp("Room name is too short, minimum of four characters.", "Check room name");
             divPopUpCount++;
         }
         else if(privateRoomType.checked && !roomCodeID.value){
-            div_popUp("Room code cannot be empty if the type is set to private.");
+            div_popUp("Room code cannot be empty if the type is set to private.", "Check room code");
             divPopUpCount++;
         }
         else if(privateRoomType.checked && roomCodeID.value.length <= 4){
-            div_popUp("Room code should be max at five characters.");
+            div_popUp("Room code should be max at five characters.", "Check room code");
             divPopUpCount++;
         }
         else{
@@ -242,7 +281,7 @@ async function validateRoomCode() {
             redirectToRoom(tempRoomData);
         }
         else{
-            div_popUp("Wrong room code");
+            div_popUp("Wrong room code", "Check room code");
             divPopUpCount++;
         }
     }

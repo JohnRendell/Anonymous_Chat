@@ -61,20 +61,20 @@ socket.on("globalMessages", (receiver, msg)=>{
         container.appendChild(wrapper);
 
         var contentWrapper = document.createElement("div");
-        contentWrapper.setAttribute("class", "flex flex-col");
+        contentWrapper.setAttribute("class", "chat-message chat-message-incoming");
         wrapper.appendChild(contentWrapper);
 
         var senderP = document.createElement("h1");
-        senderP.setAttribute("class", "font-roboto text-left text-black text-sm");
+        senderP.setAttribute("class", "chat-message-sender");
         senderP.append(document.createTextNode(receiver));
         contentWrapper.appendChild(senderP);
 
         var messageWrapper = document.createElement("div");
-        messageWrapper.setAttribute("class", "w-[10rem] h-auto bg-[#ffc936] p-2 rounded-md");
+        messageWrapper.setAttribute("class", "chat-bubble chat-bubble-incoming");
         contentWrapper.appendChild(messageWrapper);
 
         var messageContent = document.createElement("p");
-        messageContent.setAttribute("class", "font-roboto text-left text-sm text-black text-wrap break-words");
+        messageContent.setAttribute("class", "chat-message-text");
         messageContent.append(document.createTextNode(msg));
         messageWrapper.appendChild(messageContent);
 
@@ -93,7 +93,7 @@ socket.on("while_typing", (containerID, receiver, inputLength)=>{
 
     if(container && !divType){
         var typingDiv = document.createElement("p");
-        typingDiv.setAttribute("class", "w-full h-fit p-2 font-roboto text-sm text-center text-black");
+        typingDiv.setAttribute("class", "chat-typing-indicator");
         typingDiv.setAttribute("id", receiver + "_typingID");
         typingDiv.appendChild(document.createTextNode(`${receiver} typing...`));
         container.appendChild(typingDiv);

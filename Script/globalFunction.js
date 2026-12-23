@@ -1,5 +1,25 @@
 let divPopUpCount = 0;
 
+function applyTheme(theme) {
+    var selectedTheme = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", selectedTheme);
+
+    document.querySelectorAll("[data-theme-toggle]").forEach(function(button) {
+        button.textContent = selectedTheme === "dark" ? "☀" : "☾";
+        button.setAttribute("aria-label", selectedTheme === "dark" ? "Use light theme" : "Use dark theme");
+        button.title = selectedTheme === "dark" ? "Use light theme" : "Use dark theme";
+    });
+}
+
+function toggleTheme() {
+    var currentTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    var nextTheme = currentTheme === "dark" ? "light" : "dark";
+    localStorage.setItem("anonymous-chat-theme", nextTheme);
+    applyTheme(nextTheme);
+}
+
+applyTheme(localStorage.getItem("anonymous-chat-theme") || "light");
+
 function textCounter(inputID, counterID, maxInputLength){
     var input = document.getElementById(inputID).value;
     document.getElementById(counterID).innerText = input.length + "/" + maxInputLength;
@@ -9,29 +29,67 @@ function reloadPage(socket, nickname){
     socket.emit("pageRefresh", nickname);
 }
 
-function div_popUp(text){
-    var body = document.body;
-    var divWrapper = document.createElement("div");
-    divWrapper.setAttribute("class", "absolute opacity-0 top-[-1rem] w-[30vw] h-auto p-4 rounded-lg bg-[#EEF1DA]");
-    divWrapper.setAttribute("id", "divPopUp_" + divPopUpCount);
-    body.appendChild(divWrapper);
+function div_popUp(text, heading){
+    var normalizedText = String(text || "").toLowerCase();
+    var popupHeading = heading || "Please check";
+
+    if(normalizedText.includes("nickname")){
+        popupHeading = "Check your nickname";
+    }
+    else if(normalizedText.includes("room code")){
+        popupHeading = "Check room code";
+    }
+    else if(normalizedText.includes("room name")){
+        popupHeading = "Check room name";
+    }
+    else if(normalizedText.includes("room") || normalizedText.includes("room count")){
+        popupHeading = "Check room details";
+    }
+
+    var popup = document.createElement("div");
+    popup.className = "warning-popup";
+    popup.id = "divPopUp_" + divPopUpCount;
+    popup.setAttribute("role", "alert");
+    popup.setAttribute("aria-live", "assertive");
+
+    var icon = document.createElement("div");
+    icon.className = "warning-popup-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "!";
+
+    var copy = document.createElement("div");
+    copy.className = "warning-popup-copy";
+
+    var title = document.createElement("strong");
+    title.textContent = popupHeading;
 
     var content = document.createElement("p");
-    content.setAttribute("class", "font-roboto text-sm text-red-500 text-center");
-    content.appendChild(document.createTextNode(text));
-    divWrapper.appendChild(content);
+    content.textContent = text;
 
-    var divPop = document.getElementById("divPopUp_" + divPopUpCount);
+    var close = document.createElement("button");
+    close.className = "warning-popup-close";
+    close.type = "button";
+    close.setAttribute("aria-label", "Dismiss warning");
+    close.textContent = "×";
+    close.addEventListener("click", () => dismissPopup(popup));
 
-    if(divPop){
-        divPop.style.animation = "popUp 1s forwards, popUp 1s forwards reverse 2s";
+    copy.appendChild(title);
+    copy.appendChild(content);
+    popup.appendChild(icon);
+    popup.appendChild(copy);
+    popup.appendChild(close);
+    document.body.appendChild(popup);
 
-        setTimeout(() => {
-            divPop.addEventListener("animationend", (event)=>{
-                divPop.remove();
-            });
-        }, 2500);
+    setTimeout(() => dismissPopup(popup), 3000);
+}
+
+function dismissPopup(popup) {
+    if (!popup || popup.classList.contains("is-leaving")) {
+        return;
     }
+
+    popup.classList.add("is-leaving");
+    popup.addEventListener("animationend", () => popup.remove(), { once: true });
 }
 
 //while typing

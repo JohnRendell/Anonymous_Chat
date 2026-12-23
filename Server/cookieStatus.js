@@ -11,8 +11,17 @@ route.post("/setCookie", (req, res)=>{
     let cookieData = req.body.data;
 
     if(cookieData && cookieType){
-        res.cookie(cookieType, cookieData, { signed: true, secure: true, maxAge: 360000, path: "/" }).status(200).json({ message: "success" });
+        res.cookie(cookieType, cookieData, {
+            signed: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: 604800000,
+            path: "/"
+        }).status(200).json({ message: "success" });
+        return;
     }
+
+    res.status(400).json({ message: "Invalid cookie request" });
 });
 
 route.post("/getCookie", (req, res)=>{

@@ -10,81 +10,97 @@
     <script src="/socket.io/socket.io.min.js"></script>
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/animation.css">
+    <link rel="stylesheet" href="/redesign.css?v=43">
 </head>
 
-<body class="bg-[#C7D9DD] w-screen h-screen flex flex-col justify-center gap-2 items-center overflow-hidden">
-    <div class="absolute top-0 bg-[#D5E5D5] w-full h-auto p-4 flex justify-between items-center">
-        <div class="flex flex-col gap-2 w-full">
-            <p class="font-roboto text-md text-center text-black" id="welcomeHeader">Welcome</p>
-            <p class="font-roboto text-sm text-center text-black" id="socketID">Socket ID: </p>
+<body class="app-page room-page">
+    <header class="app-header">
+        <div class="app-brand">
+            <div class="mini-mark" aria-hidden="true"></div>
+            <div>
+                <p id="welcomeHeader">Welcome</p>
+                <p id="socketID">Socket ID:</p>
+            </div>
         </div>
-
-        <button
-            class="bg-[#ADB2D4] w-auto h-auto p-2 rounded-lg font-roboto text-center text-sm text-white cursor-pointer text-nowrap active:bg-[#8f98db]"
-            onclick="logout()">Log out</button>
-    </div>
+        <button type="button" class="theme-toggle header-theme-toggle" data-theme-toggle onclick="toggleTheme()" aria-label="Use dark theme">☾</button>
+        <button class="header-button" onclick="logout()">Log out</button>
+    </header>
 
     <a href="https://github.com/JohnRendell/Anonymous_Chat" target="_blank"
         class="absolute bottom-2 left-2 font-roboto text-left text-sm underline">Developed by John Rendell Catuiza</a>
 
-    <!--Info button for mobile only-->
-    <button class="absolute top-25 left-4 bg-green-500 w-fit h-fit p-2 rounded-lg text-center text-white font-roboto active:bg-green-700 md:hidden" onclick="modalStatus('roomInfo', 'flex')">Show info</button>
-
     <!--Contents-->
-    <div class="w-full mt-10 h-[80%] flex justify-center items-center gap-4 p-4 max-xsm:h-[60%] md:h-full md:flex-row">
+    <main class="room-layout">
         
         <!--Room Info-->
-        <div id="roomInfo" class="absolute top-0 w-screen h-screen bg-black/50 justify-center items-center hidden md:flex md:relative md:w-[30%] md:h-fit md:bg-transparent">
-            <div class="w-[80%] h-fit bg-[#D5E5D5] rounded-lg p-2 flex flex-col items-center gap-2 md:w-full">
-                <div class="w-full h-auto flex items-center justify-between">
-                    <h1 class="w-full h-full text-center text-sm text-black font-roboto">Room Information</h1>
-                    <div class="p-2 w-[2rem] h-[2rem]flex justify-center items-center cursor-pointer md:hidden"
-                        onclick="modalStatus('roomInfo','none')">
-                        <h1 class="text-red-500 font-bold text-center text-3xl">&times;</h1>
+        <aside id="roomInfo" class="room-info-panel" aria-label="Room information">
+            <div class="room-info-card">
+                <div class="room-info-header">
+                    <div>
+                        <p>Room details</p>
+                        <h1>Information</h1>
                     </div>
                 </div>
             
-                <div class="w-full h-[20rem] bg-[#EEF1DA] rounded-lg p-4">
-                    <p id="roomOwner_info" class="font-roboto text-left text-sm text-black">Room title</p>
-                    <p id="roomTitle_info" class="font-roboto text-left text-sm text-black">Room title</p>
-                    <p id="roomType_info" class="font-roboto text-left text-sm text-black">Room title</p>
-                    <p id="roomMax_info" class="font-roboto text-left text-sm text-black">Room title</p>
-                    <p id="roomCode_info" class="font-roboto text-left text-sm text-black">Room title</p>
+                <div class="room-info-list">
+                    <div><span>Owner</span><strong id="roomOwner_info">Room owner</strong></div>
+                    <div><span>Room</span><strong id="roomTitle_info">Room title</strong></div>
+                    <div><span>Type</span><strong id="roomType_info">Room type</strong></div>
+                    <div><span>Capacity</span><strong id="roomMax_info">Room capacity</strong></div>
+                    <div><span>Code</span><strong id="roomCode_info">Room code</strong></div>
                 </div>
+
+                <button type="button" class="room-online-button" onclick="openRoomMembersModal()">
+                    <span class="room-online-status" aria-hidden="true"></span>
+                    <span>Online</span>
+                    <strong id="roomMemberCount">0</strong>
+                </button>
             
-                <button
-                    class="font-roboto text-sm bg-red-500 text-center text-white w-fit h-fit p-2 rounded-lg cursor-pointer active:bg-red-700"
-                    onclick="leaveRoom()">Leave</button>
+                <button type="button" class="room-leave-button" onclick="leaveRoom()">Leave room</button>
             </div>
-        </div>
+        </aside>
 
         <!--Room Messages-->
-        <div class="w-[80%] h-fit bg-[#D5E5D5] rounded-lg p-2 flex flex-col gap-2 mt-10 md:mt-0 md:w-[50%]">
-            <h1 id="roomTitle" class="font-roboto text-center text-sm text-black">Room title</h1>
+        <section class="room-chat-card">
+            <div class="room-chat-header">
+                <p>Room</p>
+                <h1 id="roomTitle">Room title</h1>
+            </div>
 
             <!--Content messages-->
-            <div class="w-full h-[20rem] bg-[#EEF1DA] rounded-lg p-2 flex flex-col overflow-x-hidden overflow-y-auto scroll-smooth gap-4 max-xsm:h-[10rem]" id="roomContainerMsg"></div>
+            <div class="room-message-list" id="roomContainerMsg"></div>
 
             <!--Input messages-->
-            <div class="w-full h-auto flex justify-between items-center gap-4">
+            <div class="chat-composer room-chat-composer">
                 <textarea id="roomMessageInput" type="text"
-                    class="bg-white p-4 font-roboto text-sm text-left rounded-lg w-full h-[4rem] outline-none"
-                    placeholder="Type Message..." maxlength="300"
+                    placeholder="Write a message..." maxlength="300"
                     oninput="textCounter('roomMessageInput', 'roomInputMessageCounter', 300); whileTyping('roomContainerMsg', 'roomMessageInput')"></textarea>
-                <div class="flex flex-col gap-2 items-center">
-                    <button
-                        class="bg-green-500 font-roboto text-center text-white text-sm w-auto h-auto p-2 rounded-md cursor-pointer active:bg-green-700"
-                        onclick="sendMessageRoom()">Send</button>
-                    <p id="roomInputMessageCounter" class="font-roboto text-left text-sm text-black">0/300</p>
+                <div class="chat-composer-actions">
+                    <p id="roomInputMessageCounter">0/300</p>
+                    <button type="button" onclick="sendMessageRoom()">Send</button>
                 </div>
             </div>
+        </section>
+    </main>
+
+    <div id="roomMembersModal" class="room-members-modal hidden" role="dialog" aria-modal="true" aria-labelledby="roomMembersTitle">
+        <div class="room-members-modal-card">
+            <div class="chat-modal-header">
+                <div>
+                    <p>Room activity</p>
+                    <h1 id="roomMembersTitle">Online users</h1>
+                </div>
+                <button type="button" class="chat-modal-close" aria-label="Close online users"
+                    onclick="closeRoomMembersModal()">&times;</button>
+            </div>
+            <div class="room-members-modal-list" id="roomMembersList"></div>
         </div>
     </div>
 
     <!--Validation loading-->
-    <div class="absolute w-screen h-screen bg-black/25 justify-center items-center hidden" id="loadingValidate">
-        <div class="w-auto h-auto p-4 rounded-sm bg-white flex flex-col items-center gap-4">
-            <p class="font-roboto text-center text-black text-sm">Validating...</p>
+    <div class="loading-overlay hidden" id="loadingValidate">
+        <div class="loading-card">
+            <p>Validating...</p>
             <span class="loader"></span>
         </div>
     </div>
@@ -97,4 +113,4 @@
 <script src="/userFunction.js"></script>
 <script src="/socketStuffUser.js"></script>
 <script src="/roomFunction.js"></script>
-<script src="/socketRoomFunction.js"></script>
+<script src="/socketRoomFunction.js?v=38"></script>

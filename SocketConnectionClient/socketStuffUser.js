@@ -9,20 +9,20 @@ function sendUserMessage(user){
         container.appendChild(wrapper);
 
         var contentWrapper = document.createElement("div");
-        contentWrapper.setAttribute("class", "flex flex-col");
+        contentWrapper.setAttribute("class", "chat-message chat-message-own");
         wrapper.appendChild(contentWrapper);
 
         var senderP = document.createElement("h1");
-        senderP.setAttribute("class", "font-roboto text-left text-black text-sm");
+        senderP.setAttribute("class", "chat-message-sender");
         senderP.append(document.createTextNode(global_sender + " (You)"));
         contentWrapper.appendChild(senderP);
 
         var messageWrapper = document.createElement("div");
-        messageWrapper.setAttribute("class", "w-[10rem] h-auto bg-[#ffd76b] p-2 rounded-md");
+        messageWrapper.setAttribute("class", "chat-bubble chat-bubble-own");
         contentWrapper.appendChild(messageWrapper);
 
         var messageContent = document.createElement("p");
-        messageContent.setAttribute("class", "font-roboto text-left text-sm text-black text-wrap break-words");
+        messageContent.setAttribute("class", "chat-message-text");
         messageContent.append(document.createTextNode(messageInput.value));
         messageWrapper.appendChild(messageContent);
 
@@ -64,48 +64,52 @@ function createUserModal(user){
 
     if(!userModal){
         var modalBg = document.createElement("div");
-        modalBg.setAttribute("class", "absolute w-screen h-screen bg-black/50 justify-center items-center hidden");
+        modalBg.setAttribute("class", "chat-modal-overlay hidden");
         modalBg.setAttribute("id", `${user}MessageModal`);
         body.appendChild(modalBg);
 
         var modalContainer = document.createElement("div");
-        modalContainer.setAttribute("class", "w-[80%] h-auto bg-[#D5E5D5] rounded-lg md:w-[60%]");
+        modalContainer.setAttribute("class", "chat-modal-card");
         modalBg.appendChild(modalContainer);
 
         var modalHeader = document.createElement("div");
-        modalHeader.setAttribute("class", "w-full h-auto bg-[#cafaca] p-2 flex items-center justify-between");
+        modalHeader.setAttribute("class", "chat-modal-header");
         modalContainer.appendChild(modalHeader);
 
-        var modalTitle = document.createElement("h1");
-        modalTitle.setAttribute("class", "w-full h-full text-center text-md text-black font-roboto font-bold");
-        modalTitle.appendChild(document.createTextNode(`${user} Messages`));
-        modalHeader.appendChild(modalTitle);
+        var modalHeaderCopy = document.createElement("div");
+        modalHeader.appendChild(modalHeaderCopy);
 
-        var modalCloseButton = document.createElement("div");
-        modalCloseButton.setAttribute("class", "p-2 w-[2rem] h-[2rem]flex justify-center items-center cursor-pointer");
+        var modalEyebrow = document.createElement("p");
+        modalEyebrow.textContent = "Private chat";
+        modalHeaderCopy.appendChild(modalEyebrow);
+
+        var modalTitle = document.createElement("h1");
+        modalTitle.appendChild(document.createTextNode(`${user} messages`));
+        modalHeaderCopy.appendChild(modalTitle);
+
+        var modalCloseButton = document.createElement("button");
+        modalCloseButton.setAttribute("type", "button");
+        modalCloseButton.setAttribute("class", "chat-modal-close");
+        modalCloseButton.setAttribute("aria-label", `Close ${user} messages`);
         modalCloseButton.setAttribute("onclick", `activateUserModal('${user}', '${user}MessageModal', 'none')`);
+        modalCloseButton.textContent = "×";
         modalHeader.appendChild(modalCloseButton);
 
-        var modalCloseButtonLabel = document.createElement("h1");
-        modalCloseButtonLabel.setAttribute("class", "text-red-500 font-bold text-center text-3xl");
-        modalCloseButtonLabel.appendChild(document.createTextNode('×'));
-        modalCloseButton.appendChild(modalCloseButtonLabel);
-
         var modalContentWrapper = document.createElement("div");
-        modalContentWrapper.setAttribute("class", "w-full h-auto p-2 flex flex-col gap-2");
+        modalContentWrapper.setAttribute("class", "chat-modal-body");
         modalContainer.appendChild(modalContentWrapper);
 
         var modalContainerMessage = document.createElement("div");
-        modalContainerMessage.setAttribute("class", "w-full h-[20rem] bg-[#EEF1DA] rounded-md overflow-x-hidden overflow-y-auto scroll-smooth flex flex-col gap-4 p-2 max-xsm:h-[10rem]");
+        modalContainerMessage.setAttribute("class", "chat-message-list");
         modalContainerMessage.setAttribute("id", `${user}MessageContents`);
         modalContentWrapper.appendChild(modalContainerMessage);
 
         var modalInputWrapper = document.createElement("div");
-        modalInputWrapper.setAttribute("class", "w-full h-auto flex justify-between items-center gap-4");
+        modalInputWrapper.setAttribute("class", "chat-composer");
         modalContentWrapper.appendChild(modalInputWrapper);
 
         var modalInput = document.createElement("textarea");
-        modalInput.setAttribute("class", "bg-white p-4 font-roboto text-sm text-left rounded-lg w-full h-[4rem] outline-none");
+        modalInput.setAttribute("class", "");
         modalInput.setAttribute("id", `${user}MessageInput`)
         modalInput.setAttribute("type", "text");
         modalInput.setAttribute("placeholder", "Type Message...");
@@ -114,11 +118,11 @@ function createUserModal(user){
         modalInputWrapper.appendChild(modalInput);
 
         var modalButtonWrapper = document.createElement("div");
-        modalButtonWrapper.setAttribute("class", "flex flex-col gap-2 items-center");
+        modalButtonWrapper.setAttribute("class", "chat-composer-actions");
         modalInputWrapper.appendChild(modalButtonWrapper);
 
         var modalSendButton = document.createElement("button");
-        modalSendButton.setAttribute("class", "bg-green-500 font-roboto text-center text-white text-sm w-auto h-auto p-2 rounded-md cursor-pointer active:bg-green-700");
+        modalSendButton.setAttribute("class", "");
         modalSendButton.setAttribute("onclick", `sendUserMessage('${user}')`);
         modalSendButton.appendChild(document.createTextNode("Send"));
         modalButtonWrapper.appendChild(modalSendButton);
@@ -144,13 +148,13 @@ socket.on("list_users", (activeUsers)=>{
 
                 if(!messageUser){
                     var wrapper = document.createElement("div");
-                    wrapper.setAttribute("class", "w-full h-[2rem] bg-transparent flex justify-between items-center p-2 cursor-pointer hover:bg-[#ADB2D4] group");
+                    wrapper.setAttribute("class", "message-list-row");
                     wrapper.setAttribute("id", user.username + "_message");
                     wrapper.setAttribute("onclick", `getUserModal('${user.username}')`);
                     container.appendChild(wrapper);
 
                     var title = document.createElement("p");
-                    title.setAttribute("class", "group-hover:text-white text-center text-sm text-black font-roboto");
+                    title.setAttribute("class", "message-list-name");
                     title.appendChild(document.createTextNode(user.username));
                     wrapper.appendChild(title);
 
@@ -181,20 +185,20 @@ socket.on("privateMessages", (receiver, msg)=>{
         container.appendChild(wrapper);
 
         var contentWrapper = document.createElement("div");
-        contentWrapper.setAttribute("class", "flex flex-col");
+        contentWrapper.setAttribute("class", "chat-message chat-message-incoming");
         wrapper.appendChild(contentWrapper);
 
         var senderP = document.createElement("h1");
-        senderP.setAttribute("class", "font-roboto text-left text-black text-sm");
+        senderP.setAttribute("class", "chat-message-sender");
         senderP.append(document.createTextNode(receiver));
         contentWrapper.appendChild(senderP);
 
         var messageWrapper = document.createElement("div");
-        messageWrapper.setAttribute("class", "w-[10rem] h-auto bg-[#ffc936] p-2 rounded-md");
+        messageWrapper.setAttribute("class", "chat-bubble chat-bubble-incoming");
         contentWrapper.appendChild(messageWrapper);
 
         var messageContent = document.createElement("p");
-        messageContent.setAttribute("class", "font-roboto text-left text-sm text-black text-wrap break-words");
+        messageContent.setAttribute("class", "chat-message-text");
         messageContent.append(document.createTextNode(msg));
         messageWrapper.appendChild(messageContent);
 
@@ -300,19 +304,31 @@ socket.on("displayRoom", (roomList)=>{
 
             if(!checkRoom){
                 var roomWrapper = document.createElement("div");
-                roomWrapper.setAttribute("class", "w-full h-[2rem] bg-transparent flex justify-between items-center p-2 cursor-pointer");
+                roomWrapper.setAttribute("class", "room-list-row");
                 roomWrapper.setAttribute("id", roomName + "_room");
                 roomContainer.appendChild(roomWrapper);
 
+                var roomInfo = document.createElement("div");
+                roomInfo.setAttribute("class", "room-list-info");
+                roomWrapper.appendChild(roomInfo);
+
                 var roomLabel = document.createElement("p");
-                roomLabel.setAttribute("class", "text-center text-sm text-black font-roboto");
-                roomLabel.appendChild(document.createTextNode(roomType == "private" ? roomName + " (Private)" : roomName));
-                roomWrapper.appendChild(roomLabel);
+                roomLabel.setAttribute("class", "room-list-name");
+                roomLabel.appendChild(document.createTextNode(roomName));
+                roomInfo.appendChild(roomLabel);
+
+                var roomMeta = document.createElement("p");
+                roomMeta.setAttribute("class", "room-list-meta");
+                roomMeta.appendChild(document.createTextNode(`${roomMax} users · ${roomType === "private" ? "Private" : "Public"}`));
+                roomInfo.appendChild(roomMeta);
 
                 var joinButton = document.createElement("button");
-                joinButton.setAttribute("class", "bg-[#ADB2D4] w-auto h-auto p-2 rounded-lg font-roboto text-center text-sm text-white cursor-pointer text-nowrap active:bg-[#8f98db]");
+                joinButton.setAttribute("class", "room-list-action");
                 joinButton.setAttribute("onclick", `getRoomData('${roomOwner}', '${roomName}', '${roomType}', '${roomMax}', '${roomCode}')`);
-                joinButton.appendChild(document.createTextNode("Join Room"));
+                joinButton.setAttribute("type", "button");
+                joinButton.setAttribute("aria-label", `Join ${roomName}`);
+                joinButton.setAttribute("title", `Join ${roomName}`);
+                joinButton.textContent = roomType === "private" ? "▣" : "↗";
                 roomWrapper.appendChild(joinButton);
             }
         });
@@ -326,13 +342,6 @@ socket.on("remove_room", (roomName)=>{
     if(checkRoom){
         checkRoom.remove();
     }
-    else{
-        alert("Room has been deleted by the owner. Click OK to continue.");
-        
-        setTimeout(() => {
-            window.location.href = "/Welcome/Home/" + global_sender;
-        }, 500);
-    }
 });
 
 socket.on("create_room", async (status, roomList)=>{
@@ -344,7 +353,6 @@ socket.on("create_room", async (status, roomList)=>{
 
     if(status === "success"){
         socket.emit("displayRoom");
-        redirectToRoom(roomList);
 
         //clear the inputs
         var roomCodeDiv = document.getElementById("roomCreationPrivateCode");
@@ -374,4 +382,25 @@ socket.on("create_room", async (status, roomList)=>{
             divPopUpCount++;
         }
     }
+});
+
+socket.on("room_created", (roomData)=>{
+    fetch("/cookieStatus/setCookie", {
+        method: "POST",
+        headers: {
+            "Accept": "application/json",
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            data: roomData,
+            cookieType: "roomToken"
+        })
+    })
+    .then(response => response.json())
+    .then(result => {
+        if(result.message === "success"){
+            window.location.assign("/Welcome/Room/" + encodeURIComponent(roomData.roomName));
+        }
+    })
+    .catch(err => console.log(err));
 });

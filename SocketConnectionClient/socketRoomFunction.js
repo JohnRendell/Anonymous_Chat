@@ -8,20 +8,20 @@ socket.on("send_message_room", (receiver, msg)=>{
         container.appendChild(wrapper);
 
         var contentWrapper = document.createElement("div");
-        contentWrapper.setAttribute("class", "flex flex-col");
+        contentWrapper.setAttribute("class", "chat-message chat-message-incoming");
         wrapper.appendChild(contentWrapper);
 
         var senderP = document.createElement("h1");
-        senderP.setAttribute("class", "font-roboto text-left text-black text-sm");
+        senderP.setAttribute("class", "chat-message-sender");
         senderP.append(document.createTextNode(receiver));
         contentWrapper.appendChild(senderP);
 
         var messageWrapper = document.createElement("div");
-        messageWrapper.setAttribute("class", "w-[10rem] h-auto bg-[#ffc936] p-2 rounded-md");
+        messageWrapper.setAttribute("class", "chat-bubble chat-bubble-incoming");
         contentWrapper.appendChild(messageWrapper);
 
         var messageContent = document.createElement("p");
-        messageContent.setAttribute("class", "font-roboto text-left text-sm text-black text-wrap break-words");
+        messageContent.setAttribute("class", "chat-message-text");
         messageContent.append(document.createTextNode(msg));
         messageWrapper.appendChild(messageContent);
 
@@ -34,29 +34,83 @@ socket.on("send_message_room", (receiver, msg)=>{
 });
 
 let join_count = 0;
+socket.on("join_room_status", (status)=>{
+    div_popUp(status);
+
+    if(status === "Room no longer exists."){
+        deleteCookie("roomToken");
+        setTimeout(() => {
+            window.location.href = "/Welcome/Home/" + global_sender;
+        }, 800);
+    }
+});
+
 socket.on("join_room", (user)=>{
     join_count++;
 
     var body = document.body;
     var divWrapper = document.createElement("div");
-    divWrapper.setAttribute("class", "absolute opacity-0 top-[-1rem] w-[30vw] h-auto p-4 rounded-lg bg-[#EEF1DA]");
+    divWrapper.setAttribute("class", "room-status-popup");
     divWrapper.setAttribute("id", "divPopUp_" + join_count);
     body.appendChild(divWrapper);
 
+    var statusIcon = document.createElement("span");
+    statusIcon.setAttribute("aria-hidden", "true");
+    statusIcon.textContent = "✓";
+    divWrapper.appendChild(statusIcon);
+
     var content = document.createElement("p");
-    content.setAttribute("class", "font-roboto text-sm text-green-500 text-center");
     content.appendChild(document.createTextNode(`${user} joined the room.`));
     divWrapper.appendChild(content);
 
-    var divPop = document.getElementById("divPopUp_" + join_count);
+    setTimeout(() => {
+        divWrapper.classList.add("is-leaving");
+        divWrapper.addEventListener("animationend", () => divWrapper.remove(), { once: true });
+    }, 3000);
+});
 
-    if(divPop){
-        divPop.style.animation = "popUp 1s forwards, popUp 1s forwards reverse 2s";
+socket.on("remove_room", (roomName)=>{
+    if(typeof global_roomName !== "undefined" && global_roomName != roomName){
+        return;
+    }
 
-        setTimeout(() => {
-            divPop.addEventListener("animationend", (event)=>{
-                divPop.remove();
-            });
-        }, 2500);
+    div_popUp("Room no longer exists.");
+    deleteCookie("roomToken");
+
+    setTimeout(() => {
+        window.location.href = "/Welcome/Home/" + global_sender;
+    }, 800);
+});
+
+socket.on("room_members", (roomName, members)=>{
+    if(typeof global_roomName !== "undefined" && global_roomName != roomName){
+        return;
+    }
+
+    var count = document.getElementById("roomMemberCount");
+    var list = document.getElementById("roomMembersList");
+
+    if(count){
+        count.textContent = members.length;
+    }
+
+    if(list){
+        list.innerHTML = "";
+
+        members.forEach((member)=>{
+            var item = document.createElement("div");
+            item.className = "room-member";
+
+            var status = document.createElement("span");
+            status.className = "room-member-status";
+            status.setAttribute("aria-hidden", "true");
+
+            var name = document.createElement("strong");
+            name.textContent = member;
+
+            item.appendChild(status);
+            item.appendChild(name);
+            list.appendChild(item);
+        });
     }
 });

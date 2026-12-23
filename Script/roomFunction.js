@@ -9,8 +9,6 @@ async function roomInformation(){
         document.title = text.roomName;
         roomTitle.innerText = text.roomName;
 
-        socket.emit("create_room", text);
-
         //display all info
         let roomOwner = document.getElementById("roomOwner_info");
         let roomName = document.getElementById("roomTitle_info");
@@ -25,7 +23,7 @@ async function roomInformation(){
             roomMax.innerText = "Max: " + text.max;
             roomCode.innerText = "Room Code: " + text.roomCode;
 
-            socket.emit("join_room", text.roomName, global_sender);
+            socket.emit("join_room", text.roomName, global_sender, text.roomCode);
         }
         global_roomName = text.roomName;
     }
@@ -42,20 +40,20 @@ function sendMessageRoom(){
         container.appendChild(wrapper);
 
         var contentWrapper = document.createElement("div");
-        contentWrapper.setAttribute("class", "flex flex-col");
+        contentWrapper.setAttribute("class", "chat-message chat-message-own");
         wrapper.appendChild(contentWrapper);
 
         var senderP = document.createElement("h1");
-        senderP.setAttribute("class", "font-roboto text-left text-black text-sm");
+        senderP.setAttribute("class", "chat-message-sender");
         senderP.append(document.createTextNode(global_sender + " (You)"));
         contentWrapper.appendChild(senderP);
 
         var messageWrapper = document.createElement("div");
-        messageWrapper.setAttribute("class", "w-[10rem] h-auto bg-[#ffd76b] p-2 rounded-md");
+        messageWrapper.setAttribute("class", "chat-bubble chat-bubble-own");
         contentWrapper.appendChild(messageWrapper);
 
         var messageContent = document.createElement("p");
-        messageContent.setAttribute("class", "font-roboto text-left text-sm text-black text-wrap break-words");
+        messageContent.setAttribute("class", "chat-message-text");
         messageContent.append(document.createTextNode(messageInput.value));
         messageWrapper.appendChild(messageContent);
 
@@ -72,6 +70,20 @@ function leaveRoom(){
     deleteCookie("roomToken");
     socket.emit("leave_room", global_roomName, global_sender);
     window.location.href = "/welcome/Home/" + global_sender;
+}
+
+function openRoomMembersModal(){
+    var modal = document.getElementById("roomMembersModal");
+    if(modal){
+        modal.style.display = "flex";
+    }
+}
+
+function closeRoomMembersModal(){
+    var modal = document.getElementById("roomMembersModal");
+    if(modal){
+        modal.style.display = "none";
+    }
 }
 
 function joined_room_notif(){
