@@ -5,9 +5,8 @@
   "main": "index.js",
   "scripts": {
     "start": "nodemon Server/index.js",
-    "build": "node -e \"console.log('Serverless API build; static assets are served by Express')\"",
-    "build:watch": "npx @tailwindcss/cli -i ./Style/input.css -o ./Style/style.css --watch",
-    "vercel-build": "npm run build"
+    "build": "npx @tailwindcss/cli -i ./Style/input.css -o ./Style/style.css",
+    "build:watch": "npx @tailwindcss/cli -i ./Style/input.css -o ./Style/style.css --watch"
   },
   "repository": {
     "type": "git",

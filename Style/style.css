@@ -177,9 +177,6 @@
   .absolute {
     position: absolute;
   }
-  .sticky {
-    position: sticky;
-  }
   .top-\[-1rem\] {
     top: -1rem;
   }
